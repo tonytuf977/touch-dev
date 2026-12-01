@@ -1,0 +1,11 @@
+{
+  "name": "touchdev",
+  "displayName": "TouchDev Bridge",
+  "description": "Publishes run/debug state to the TouchDev Touch Bar app and executes its commands.",
+  "version": "0.1.0",
+  "publisher": "touchdev",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "categories": ["Other"]
+}
