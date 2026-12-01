@@ -60,6 +60,29 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     private let sliderKinds: [String: LevelKind] = ["brightness": .brightness, "volume": .volume, "kbBrightness": .keyboard]
     private var sliderOpenedAt = Date()
 
+    #if TOUCHDEV_SCREENSHOT
+    func screenshotView(ideState: RunState?, slider: LevelKind?) -> NSView {
+        root.orientation = .horizontal
+        root.spacing = Self.gap
+        root.alignment = .centerY
+        root.distribution = .fill
+        root.frame = NSRect(x: 0, y: 0, width: Self.barWidth, height: Theme.height)
+        root.wantsLayer = true
+        root.layer?.backgroundColor = NSColor.black.cgColor
+
+        ide = ideState == nil ? nil : .vscode
+        runState = ideState ?? RunState()
+        activeSlider = slider
+        session5h.update(value: "32%", caption: "Sessione 5h", percent: 32)
+        weekly7d.update(value: "58%", caption: "Settimana", percent: 58)
+        cpuPill.update(value: "24%", caption: "CPU", percent: 24)
+        ramPill.update(value: "8/16G", caption: "RAM · libera 8G", percent: 50)
+        batteryPill.update(value: "76%", caption: "Batteria", percent: 76)
+        rebuild()
+        return root
+    }
+    #endif
+
     func start() {
         bar.delegate = self
         bar.defaultItemIdentifiers = [.main]
@@ -319,7 +342,12 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         icon.applyStyle(size: settings.buttonSize, shape: settings.buttonShape)
         icon.onTap = { [weak self] in self?.closeSlider() }
 
-        let level = NSSlider(value: Double(Levels.get(kind)), minValue: 0, maxValue: 1,
+        #if TOUCHDEV_SCREENSHOT
+        let levelValue = 0.6
+        #else
+        let levelValue = Double(Levels.get(kind))
+        #endif
+        let level = NSSlider(value: levelValue, minValue: 0, maxValue: 1,
                              target: self, action: #selector(sliderMoved(_:)))
         level.isContinuous = true
         level.trackFillColor = Theme.blue

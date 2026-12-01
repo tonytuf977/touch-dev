@@ -2,3 +2,7 @@
 build/
 .swiftpm/
 .DS_Store
+.agents
+.scripts
+scripts/
+Resources/screenshot-capture/
