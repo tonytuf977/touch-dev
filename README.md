@@ -58,44 +58,6 @@ L'harness non avvia il controller né legge CodexBar, statistiche, livelli di si
 - Accesso al repository privato per ottenere i sorgenti.
 - Facoltativo: CodexBar per i consumi Claude; VS Code o VS Code Insiders per l'estensione inclusa.
 
-## Installazione da sorgente
-
-Da una copia locale del repository:
-
-```bash
-(
-set -e
-swift build -c release
-bin_dir=$(swift build -c release --show-bin-path)
-app="$HOME/Applications/TouchDev.app"
-mkdir -p "${app%/*}"
-tmp=$(mktemp -d "${app%/*}/.touchdev.XXXXXX")
-reserved=
-trap 'rm -rf "$tmp"; if [ -n "$reserved" ]; then rmdir "$app" 2>/dev/null || true; fi' EXIT
-bundle="$tmp/TouchDev.app"
-
-mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
-cp "$bin_dir/TouchDev" "$bundle/Contents/MacOS/TouchDev"
-cp Resources/AppIcon.icns Resources/MenuBarIcon.png Resources/MenuBarIcon@2x.png "$bundle/Contents/Resources/"
-plist="$bundle/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c 'Clear dict' "$plist"
-/usr/libexec/PlistBuddy -c 'Add :CFBundleIdentifier string dev.touchdev.app' "$plist"
-/usr/libexec/PlistBuddy -c 'Add :CFBundleName string TouchDev' "$plist"
-/usr/libexec/PlistBuddy -c 'Add :CFBundleExecutable string TouchDev' "$plist"
-/usr/libexec/PlistBuddy -c 'Add :CFBundlePackageType string APPL' "$plist"
-/usr/libexec/PlistBuddy -c 'Add :CFBundleVersion string 2' "$plist"
-/usr/libexec/PlistBuddy -c 'Add :CFBundleShortVersionString string 0.2' "$plist"
-/usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string AppIcon' "$plist"
-/usr/libexec/PlistBuddy -c 'Add :LSUIElement bool true' "$plist"
-/usr/libexec/PlistBuddy -c 'Add :NSAppleEventsUsageDescription string TouchDev usa Finder per rilevare e spostare nel Cestino i file selezionati.' "$plist"
-codesign --force --sign - "$bundle"
-mkdir "$app"
-reserved=1
-mv "$bundle/Contents" "$app/Contents"
-)
-```
-
-La procedura si interrompe al primo errore e crea `~/Applications/TouchDev.app` senza sovrascrivere una destinazione esistente; modifica `app` per usare un percorso diverso. Avvia l'app con `open ~/Applications/TouchDev.app`. La firma è ad hoc e l'app non è notarizzata: le verifiche di macOS possono richiedere ulteriori passaggi per l'apertura. Per mantenere i permessi di Accessibilità e Automazione tra le ricompilazioni, puoi sostituire `-` con un'identità Apple Development disponibile.
 
 ### CodexBar per Claude
 
